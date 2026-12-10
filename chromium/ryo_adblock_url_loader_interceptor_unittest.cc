@@ -3,6 +3,7 @@
 
 #include "chromium/ryo_adblock_url_loader_interceptor.h"
 
+#include "base/memory/ref_counted.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/test/task_environment.h"
@@ -48,10 +49,14 @@ TEST_F(RyoAdblockURLLoaderInterceptorTest, MapsSubframeNavigation) {
   EXPECT_EQ(GetAdblockRequestType(request), AdblockRequestType::kSubFrame);
 }
 
-TEST_F(RyoAdblockURLLoaderInterceptorTest, MapsScriptAndFetchDestinations) {
+TEST_F(RyoAdblockURLLoaderInterceptorTest, MapsScriptWorkerAndFetch) {
   network::ResourceRequest script;
   script.destination = network::mojom::RequestDestination::kScript;
   EXPECT_EQ(GetAdblockRequestType(script), AdblockRequestType::kScript);
+
+  network::ResourceRequest worker;
+  worker.destination = network::mojom::RequestDestination::kServiceWorker;
+  EXPECT_EQ(GetAdblockRequestType(worker), AdblockRequestType::kScript);
 
   network::ResourceRequest fetch;
   fetch.destination = network::mojom::RequestDestination::kEmpty;
@@ -83,6 +88,19 @@ TEST_F(RyoAdblockURLLoaderInterceptorTest,
 
   EXPECT_TRUE(ShouldBlockResourceRequest(request, url::Origin(),
                                          *filter_engine));
+}
+
+TEST_F(RyoAdblockURLLoaderInterceptorTest,
+       DoesNotReplaceExplicitOpaqueInitiator) {
+  network::ResourceRequest request;
+  request.url = GURL("https://ads.example/banner.js");
+  request.destination = network::mojom::RequestDestination::kScript;
+  request.request_initiator = url::Origin();
+
+  const url::Origin factory_initiator =
+      url::Origin::Create(GURL("https://news.example"));
+  EXPECT_FALSE(
+      ShouldBlockResourceRequest(request, factory_initiator, *engine_));
 }
 
 TEST_F(RyoAdblockURLLoaderInterceptorTest, AllowsRequestWithoutInitiator) {
