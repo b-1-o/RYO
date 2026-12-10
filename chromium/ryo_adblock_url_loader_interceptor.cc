@@ -1,7 +1,7 @@
 // Copyright 2026 RYO contributors.
 // SPDX-License-Identifier: MPL-2.0
 
-#include "chromium/ryo_adblock_url_loader_interceptor.h"
+#include "ryo_adblock_url_loader_interceptor.h"
 
 #include <memory>
 #include <utility>
