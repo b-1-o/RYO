@@ -83,7 +83,7 @@ jobs:
           manifest = Path("third_party/rust/chromium_crates_io/Cargo.toml")
           content = manifest.read_text()
           dependency = 'adblock = { version = "=0.13.6", default-features = false, features = ["full-regex-handling", "single-thread"] }'
-          updated, count = re.subn(r"(?m)^adblock\\s*=.*$", dependency, content, count=1)
+          updated, count = re.subn(r"(?m)^adblock\s*=.*$", dependency, content, count=1)
           if count != 1:
               raise SystemExit("gnrt did not add a single adblock dependency entry")
           manifest.write_text(updated)
