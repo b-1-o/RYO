@@ -1,39 +1,44 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Chromium's Linux guide: 8 GiB RAM minimum, >16 GiB recommended,
-# and at least 100 GiB free disk space.
-required_disk_gb=100
-required_ram_gb=8
-recommended_ram_gb=16
+# Chromium's Linux guide: at least 8 GiB RAM (more than 16 GiB highly
+# recommended) and at least 100 GB free disk space.
+required_ram_bytes=$((8 * 1024 * 1024 * 1024))
+recommended_ram_bytes=$((16 * 1024 * 1024 * 1024))
+required_disk_bytes=$((100 * 1000 * 1000 * 1000))
 
 if [[ ! -r /proc/meminfo ]]; then
   echo "Cannot read /proc/meminfo; run this check on Linux."
   exit 1
 fi
 
-total_ram_kb="$(awk '/MemTotal:/ { print $2; exit }' /proc/meminfo)"
-total_ram_gb=$((total_ram_kb / 1024 / 1024))
-available_disk_gb="$(df -BG --output=avail "$HOME" | tail -n 1 | tr -dc '0-9')"
+total_ram_kib="$(awk '/MemTotal:/ { print $2; exit }' /proc/meminfo)"
+total_ram_bytes=$((total_ram_kib * 1024))
+available_disk_bytes="$(df -B1 --output=avail "$HOME" | awk 'NR == 2 { print $1 }')"
+cpu_threads="$(nproc 2>/dev/null || echo unknown)"
+
+ram_gib="$(awk -v bytes="$total_ram_bytes" 'BEGIN { printf "%.2f", bytes / (1024 * 1024 * 1024) }')"
+disk_gb="$(awk -v bytes="$available_disk_bytes" 'BEGIN { printf "%.1f", bytes / 1000000000 }')"
+disk_gib="$(awk -v bytes="$available_disk_bytes" 'BEGIN { printf "%.1f", bytes / (1024 * 1024 * 1024) }')"
 
 echo "RYO / Chromium build host check"
-echo "RAM:         $total_ram_gb GiB detected"
-echo "Free disk:   $available_disk_gb GiB available on the HOME filesystem"
-echo "CPU threads: $(nproc 2>/dev/null || echo unknown)"
+echo "RAM:         \${ram_gib} GiB detected"
+echo "Free disk:   \${disk_gb} GB (\${disk_gib} GiB) available on the HOME filesystem"
+echo "CPU threads: $cpu_threads"
 echo
 
 warnings=0
 
-if (( total_ram_gb < required_ram_gb )); then
-  echo "BLOCKER: less than $required_ram_gb GiB RAM; Chromium's documented Linux minimum is not met."
+if (( total_ram_bytes < required_ram_bytes )); then
+  echo "BLOCKER: less than 8 GiB RAM; Chromium's documented Linux minimum is not met."
   warnings=$((warnings + 1))
-elif (( total_ram_gb < recommended_ram_gb )); then
-  echo "WARNING: Chromium recommends more than $recommended_ram_gb GiB RAM. Expect slow builds or memory pressure."
+elif (( total_ram_bytes < recommended_ram_bytes )); then
+  echo "WARNING: Chromium highly recommends more than 16 GiB RAM. Expect slow builds or memory pressure."
   warnings=$((warnings + 1))
 fi
 
-if [[ -z "$available_disk_gb" ]] || (( available_disk_gb < required_disk_gb )); then
-  echo "WARNING: Chromium's Linux guide asks for at least $required_disk_gb GiB free disk space."
+if (( available_disk_bytes < required_disk_bytes )); then
+  echo "WARNING: Chromium's Linux guide asks for at least 100 GB free disk space."
   warnings=$((warnings + 1))
 fi
 
