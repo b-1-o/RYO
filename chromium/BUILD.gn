@@ -1,0 +1,37 @@
+# Copyright 2026 RYO contributors.
+# SPDX-License-Identifier: MPL-2.0
+
+import("//build/rust/rust_static_library.gni")
+
+# RYO's Rust wrapper around Brave's adblock-rust engine.
+#
+# Before building this target, import adblock 0.13.6 and its transitive
+# dependencies into Chromium using tools/crates/run_gnrt.py as documented in
+# //third_party/rust/README-importing-new-crates.md.
+rust_static_library("ryo_adblock") {
+  crate_root = "../crates/ryo-adblock/src/lib.rs"
+  sources = [ crate_root ]
+
+  edition = "2024"
+  allow_unsafe = true
+  features = [ "chromium-domain-resolver" ]
+
+  deps = [ "//third_party/rust/adblock/v0_13:lib" ]
+
+  visibility = [ ":ryo_domain_resolver" ]
+}
+
+# C++ callbacks backed by Chromium's own Public Suffix List.
+source_set("ryo_domain_resolver") {
+  sources = [
+    "ryo_domain_resolver.cc",
+    "ryo_domain_resolver.h",
+  ]
+
+  deps = [
+    ":ryo_adblock",
+    "//net",
+  ]
+
+  public = [ "ryo_domain_resolver.h" ]
+}
