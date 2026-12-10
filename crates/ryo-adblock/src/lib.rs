@@ -111,7 +111,7 @@ pub unsafe extern "C" fn ryo_adblock_should_block(
     handle: *const RyoAdblock,
     url: *const c_char,
     hostname: *const c_char,
-    source_hostname: *const c_char,
+    source_domain: *const c_char,
     request_type: *const c_char,
     method: *const c_char,
     is_third_party: u8,
@@ -119,14 +119,14 @@ pub unsafe extern "C" fn ryo_adblock_should_block(
     let (
         Some(url),
         Some(hostname),
-        Some(source_hostname),
+        Some(source_domain),
         Some(request_type),
         Some(method),
     ) = (
         // SAFETY: the caller guarantees each string pointer remains valid.
         unsafe { borrowed_c_string(url) },
         unsafe { borrowed_c_string(hostname) },
-        unsafe { borrowed_c_string(source_hostname) },
+        unsafe { borrowed_c_string(source_domain) },
         unsafe { borrowed_c_string(request_type) },
         unsafe { borrowed_c_string(method) },
     ) else {
@@ -142,7 +142,7 @@ pub unsafe extern "C" fn ryo_adblock_should_block(
         let request = Request::preparsed(
             url,
             hostname,
-            source_hostname,
+            source_domain,
             request_type,
             is_third_party != 0,
             method,
