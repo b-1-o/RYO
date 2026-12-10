@@ -1,0 +1,21 @@
+[package]
+name = "ryo-adblock"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Rust network-filtering core for the RYO Chromium browser"
+
+[lib]
+crate-type = ["rlib", "staticlib"]
+
+[dependencies]
+adblock = {
+    version = "=0.13.6",
+    default-features = false,
+    features = [
+        "embedded-domain-resolver",
+        "full-regex-handling",
+        "resource-assembler",
+        "single-thread",
+    ],
+}
