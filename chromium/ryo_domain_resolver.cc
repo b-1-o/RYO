@@ -1,7 +1,7 @@
 // Copyright 2026 RYO contributors.
 // SPDX-License-Identifier: MPL-2.0
 
-#include "chromium/ryo_domain_resolver.h"
+#include "ryo_domain_resolver.h"
 
 #include <stddef.h>
 #include <stdint.h>
