@@ -9,7 +9,7 @@
 #include <string>
 #include <string_view>
 
-#include "crates/ryo-adblock/include/ryo_adblock.h"
+#include "../crates/ryo-adblock/include/ryo_adblock.h"
 #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
 
 namespace {
