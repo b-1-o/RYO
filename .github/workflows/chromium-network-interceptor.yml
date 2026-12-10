@@ -169,7 +169,7 @@ jobs:
 
           license_source = Path("ryo/third_party/licenses/flatbuffers-25.12.19/LICENSE")
           license_bytes = license_source.read_bytes()
-          git_blob = b"blob " + str(len(license_bytes)).encode() + b"\\0" + license_bytes
+          git_blob = b"blob " + str(len(license_bytes)).encode() + bytes([0]) + license_bytes
           license_blob_sha = hashlib.sha1(git_blob).hexdigest()
           if license_blob_sha != "d645695673349e3947e8e5ae42332d0ac3164cd7":
               raise SystemExit("Checked-in FlatBuffers license does not match the verified upstream Git blob.")
