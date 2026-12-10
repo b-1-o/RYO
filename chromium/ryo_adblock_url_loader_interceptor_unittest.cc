@@ -113,6 +113,23 @@ TEST_F(RyoAdblockURLLoaderInterceptorTest,
       ShouldBlockResourceRequest(request, factory_initiator, *engine_));
 }
 
+TEST_F(RyoAdblockURLLoaderInterceptorTest,
+       DoesNotReplaceOpaqueMainFrameInitiator) {
+  auto filter_engine = base::MakeRefCounted<RyoAdblockEngine>(
+      base::SequencedTaskRunner::GetCurrentDefault());
+  ASSERT_TRUE(filter_engine->LoadFilterText("||ads.example^$document"));
+
+  network::ResourceRequest request;
+  request.url = GURL("https://ads.example/page");
+  request.mode = network::mojom::RequestMode::kNavigate;
+  request.destination = network::mojom::RequestDestination::kDocument;
+  request.is_outermost_main_frame = true;
+  request.request_initiator = url::Origin();
+
+  EXPECT_FALSE(
+      ShouldBlockResourceRequest(request, url::Origin(), *filter_engine));
+}
+
 TEST_F(RyoAdblockURLLoaderInterceptorTest, AllowsRequestWithoutInitiator) {
   network::ResourceRequest request;
   request.url = GURL("https://ads.example/banner.js");
