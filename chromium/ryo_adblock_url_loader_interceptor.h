@@ -4,7 +4,7 @@
 #ifndef RYO_CHROMIUM_RYO_ADBLOCK_URL_LOADER_INTERCEPTOR_H_
 #define RYO_CHROMIUM_RYO_ADBLOCK_URL_LOADER_INTERCEPTOR_H_
 
-#include "chromium/ryo_adblock_engine.h"
+#include "ryo_adblock_engine.h"
 #include "services/network/public/cpp/resource_request.h"
 #include "services/network/public/cpp/url_loader_factory_builder.h"
 #include "url/origin.h"
