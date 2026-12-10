@@ -20,7 +20,8 @@ int32_t ryo_adblock_load_filter_text(
 
 // Metadata should be pre-parsed by Chromium to avoid duplicate URL parsing.
 // request_type examples: document, script, image, stylesheet, xmlhttprequest, media.
-// is_third_party must follow Chromium's site/domain context.
+// source_domain is the registrable source domain (not the full source host).
+// is_third_party must follow the same public-suffix/site policy as Chromium.
 // Returns 1 = block, 0 = allow, -1 = invalid input, -2 = caught Rust panic.
 // The engine is single-sequence and must not be called concurrently.
 int32_t ryo_adblock_should_block(
