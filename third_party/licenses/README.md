@@ -6,7 +6,7 @@ The published `flatbuffers 25.12.19` crate declares `Apache-2.0`, but the crates
 
 RYO restores the canonical upstream license using Chromium's documented third-party patch mechanism. The patch is stored at:
 
-`third_party/patches/flatbuffers-v25/patches/0001-Restore-the-upstream-Apache-license.diff`
+`third_party/patches/flatbuffers-v25/0001-Restore-the-upstream-Apache-license.diff`
 
 The GitHub Actions workflow verifies that the Chromium lockfile still selects FlatBuffers 25.12.19 and that the checked-in license has the expected Git blob SHA before copying the patch into Chromium's `third_party/rust/chromium_crates_io/patches/flatbuffers-v25/patches` directory. `gnrt vendor` then applies the patch and generates the normal license metadata. This does not disable or waive Chromium's license checks.
 
