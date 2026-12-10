@@ -4,7 +4,7 @@ RYO keeps its own code and downstream changes in this repository. The full Chrom
 
 ## Build host requirements
 
-Chromium's Linux build guide requires a substantial amount of free disk space and RAM. Use a runner with at least 16 GiB RAM and 100 GB free disk; 32 GiB RAM and 300 GB free disk are recommended for a more reliable build.
+Chromium's Linux build guide requires a substantial amount of free disk space and RAM. Use a runner with at least 12 GiB RAM and 100 GB free disk after removing unused preinstalled toolchains; 16 GiB RAM is recommended, and 32 GiB RAM with 300 GB free disk gives more headroom. The workflow frees common unused Android, .NET, Haskell, PowerShell and CodeQL toolchains before checking available space.
 
 Official guide: https://chromium.googlesource.com/chromium/src/+/main/docs/linux/build_instructions.md
 
@@ -12,7 +12,7 @@ Official guide: https://chromium.googlesource.com/chromium/src/+/main/docs/linux
 
 The repository contains `.github/workflows/chromium-network-interceptor.yml`. It is manually triggered from the Actions tab and builds/tests the Chromium adapter in CI rather than on the developer's laptop.
 
-The workflow accepts a `runner_label`. Its default, `ubuntu-latest`, is deliberately checked before downloading anything. Standard GitHub-hosted Ubuntu runners have insufficient free disk for a Chromium checkout, so the job stops early with a clear message. Choose a configured larger-runner label with at least 16 GiB RAM and 100 GB free disk; 8-core / 32-GiB / 300-GB or larger is recommended. GitHub larger runners require an eligible organization/plan or a separately configured runner and may incur additional charges. The workflow does not silently fall back to the laptop.
+The workflow accepts a `runner_label`. Its default, `ubuntu-latest`, is deliberately checked before downloading anything. Standard GitHub-hosted Ubuntu runners have insufficient free disk for a Chromium checkout, so the job stops early with a clear message. Choose a configured runner with at least 12 GiB RAM and 100 GB free disk after cleanup; 16 GiB RAM is recommended, and 8-core / 32-GiB / 300-GB gives more headroom. GitHub larger runners require an eligible organization/plan or a separately configured runner and may incur additional charges. The workflow does not silently fall back to the laptop.
 
 After the capacity check, the job:
 1. Checks out RYO into a temporary directory.
