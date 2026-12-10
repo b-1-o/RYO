@@ -1,0 +1,7 @@
+/target/
+/out/
+/chromium/
+*.log
+*.profraw
+*.profdata
+.DS_Store
