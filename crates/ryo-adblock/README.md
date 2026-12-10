@@ -43,6 +43,10 @@ See include/ryo_adblock.h. The C++ caller owns the opaque RyoAdblock handle and 
 
 For chromium-domain-resolver builds, call ryo_adblock_set_domain_resolver before any other adblock function that creates an engine or parses filters.
 
+## Chromium-side adapter
+
+A Chromium GN target and C++ wrappers are provided under `chromium/`. The C++ `RyoAdblockEngine` uses Chromium's already-parsed `GURL` / `url::Origin` metadata and is sequence-bound. It is not yet wired into a live request hook.
+
 ## Not implemented yet
 
 This is not the complete Brave blocker. Chromium Network Service interception, redirect resources, filter-list downloading/updating, cosmetic filtering, scriptlet resources, and site-specific controls remain follow-up milestones.
