@@ -6,6 +6,7 @@
 #include <string>
 
 #include "base/check.h"
+#include "base/notreached.h"
 #include "base/memory/raw_ptr.h"
 #include "../crates/ryo-adblock/include/ryo_adblock.h"
 #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
@@ -40,6 +41,7 @@ const char* RequestTypeToString(ryo::AdblockRequestType request_type) {
     case AdblockRequestType::kOther:
       return "other";
   }
+  NOTREACHED();
 }
 
 }  // namespace
