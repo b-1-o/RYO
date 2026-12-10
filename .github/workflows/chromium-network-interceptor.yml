@@ -143,9 +143,9 @@ jobs:
 
           # Chromium's documented gnrt patch mechanism applies this patch to the
           # fresh vendor/flatbuffers-v25 tree before README.chromium is generated.
-          mkdir -p third_party/rust/chromium_crates_io/patches/flatbuffers-v25/patches
-          cp ryo/third_party/patches/flatbuffers-v25/patches/0001-Restore-the-upstream-Apache-license.diff \
-            third_party/rust/chromium_crates_io/patches/flatbuffers-v25/patches/
+          mkdir -p third_party/rust/chromium_crates_io/patches/flatbuffers-v25
+          cp ryo/third_party/patches/flatbuffers-v25/0001-Restore-the-upstream-Apache-license.diff \
+            third_party/rust/chromium_crates_io/patches/flatbuffers-v25/
           vpython3 tools/crates/run_gnrt.py vendor
           test -f third_party/rust/chromium_crates_io/vendor/flatbuffers-v25/LICENSE
           vpython3 tools/crates/run_gnrt.py gen
