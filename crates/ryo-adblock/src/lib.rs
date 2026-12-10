@@ -3,11 +3,7 @@
 //! This crate is intentionally small. Chromium integration, cosmetic filtering,
 //! redirect resources and filter-list updating are separate follow-up milestones.
 
-use adblock::{
-    Engine, FilterSet,
-    lists::ParseOptions,
-    request::Request,
-};
+use adblock::{Engine, FilterSet, lists::ParseOptions, request::Request};
 use std::{
     ffi::{CStr, c_char},
     panic::{AssertUnwindSafe, catch_unwind},
@@ -117,13 +113,7 @@ pub unsafe extern "C" fn ryo_adblock_should_block(
     method: *const c_char,
     is_third_party: u8,
 ) -> i32 {
-    let (
-        Some(url),
-        Some(hostname),
-        Some(source_domain),
-        Some(request_type),
-        Some(method),
-    ) = (
+    let (Some(url), Some(hostname), Some(source_domain), Some(request_type), Some(method)) = (
         // SAFETY: the caller guarantees each string pointer remains valid.
         unsafe { borrowed_c_string(url) },
         unsafe { borrowed_c_string(hostname) },
@@ -185,7 +175,6 @@ mod tests {
 
         assert!(state.engine.check_network_request(&request).should_block());
     }
-
 
     #[test]
     fn allows_unmatched_request() {
