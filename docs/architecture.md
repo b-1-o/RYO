@@ -38,7 +38,7 @@ Keep page-specific integrations in their natural environment:
 
 ## Ad blocking
 
-The standalone crates/ryo-adblock crate currently wraps Brave's adblock-rust network matcher and exposes a narrow C ABI. Its initial API is sequence-bound because the dependency is built with the single-thread feature.
+The standalone crates/ryo-adblock crate currently wraps Brave's adblock-rust network matcher and exposes a narrow C ABI. It disables the dependency's embedded domain resolver to reduce binary bloat; Chromium supplies the URL host and registrable source domain already computed by its own network stack. Its initial API is sequence-bound because the dependency is built with the single-thread feature.
 
 The next Chromium integration steps are:
 
