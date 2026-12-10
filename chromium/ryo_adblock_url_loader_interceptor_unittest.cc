@@ -58,10 +58,19 @@ TEST_F(RyoAdblockURLLoaderInterceptorTest, MapsScriptWorkerAndFetchLikeApi) {
   worker.destination = network::mojom::RequestDestination::kServiceWorker;
   EXPECT_EQ(GetAdblockRequestType(worker), AdblockRequestType::kScript);
 
-  network::ResourceRequest fetch;
-  fetch.destination = network::mojom::RequestDestination::kEmpty;
-  fetch.is_fetch_like_api = true;
-  EXPECT_EQ(GetAdblockRequestType(fetch), AdblockRequestType::kXmlHttpRequest);
+  network::ResourceRequest fetch_like;
+  fetch_like.destination = network::mojom::RequestDestination::kEmpty;
+  fetch_like.is_fetch_like_api = true;
+  EXPECT_EQ(GetAdblockRequestType(fetch_like),
+            AdblockRequestType::kXmlHttpRequest);
+
+  network::ResourceRequest service_worker_script;
+  service_worker_script.destination =
+      network::mojom::RequestDestination::kEmpty;
+  service_worker_script.original_destination =
+      network::mojom::RequestDestination::kScript;
+  EXPECT_EQ(GetAdblockRequestType(service_worker_script),
+            AdblockRequestType::kScript);
 }
 
 TEST_F(RyoAdblockURLLoaderInterceptorTest, BlocksMatchingScriptRequest) {
