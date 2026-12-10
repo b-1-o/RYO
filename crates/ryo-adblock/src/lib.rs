@@ -167,6 +167,10 @@ pub unsafe extern "C" fn ryo_adblock_free(handle: *mut RyoAdblock) {
 ///
 /// Return values: 0 loaded, -1 invalid input, -2 caught Rust panic.
 /// Call for initialization or updates, never for each network request.
+///
+/// # Safety
+/// handle must be null or a live handle returned by ryo_adblock_new. filter_text
+/// must be null or point to a valid NUL-terminated UTF-8 string for this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn ryo_adblock_load_filter_text(
     handle: *mut RyoAdblock,
@@ -199,8 +203,8 @@ pub unsafe extern "C" fn ryo_adblock_load_filter_text(
 /// reparsing the URL and repeating public-suffix/domain work in the hot path.
 ///
 /// request_type examples: document, script, image, stylesheet, xmlhttprequest, media.
-/// source_hostname must be the registrable source domain (not the full source host),
-/// and is_third_party must use the same public-suffix/site policy as the request context.
+/// source_hostname must be the full canonical source hostname, not the registrable domain.
+/// is_third_party must use the same public-suffix/site policy as the request context.
 ///
 /// Return values: 1 blocked, 0 allowed, -1 invalid input, -2 caught Rust panic.
 /// This crate enables adblock-rust's single-thread optimization: call on one sequence.
@@ -284,16 +288,16 @@ mod tests {
 
     #[test]
     fn applies_domain_restriction_to_full_source_hostname() {
-        let state = engine_with_rules("||ads.example^$domain=news.example");
+        let state = engine_with_rules("||ads.example^$domain=news.example.com");
         let matching_request = Request::new(
             "https://ads.example/banner.js",
-            "https://www.news.example/article",
+            "https://www.news.example.com/article",
             "script",
             "GET",
         ).expect("valid request");
         let non_matching_request = Request::new(
             "https://ads.example/banner.js",
-            "https://shop.other.example/article",
+            "https://shop.other.example.com/article",
             "script",
             "GET",
         ).expect("valid request");
