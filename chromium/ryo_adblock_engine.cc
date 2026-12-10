@@ -42,6 +42,7 @@ const char* RequestTypeToString(ryo::AdblockRequestType request_type) {
       return "other";
   }
   NOTREACHED();
+  return "other";
 }
 
 }  // namespace
