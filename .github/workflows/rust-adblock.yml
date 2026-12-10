@@ -32,4 +32,4 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Run adblock core tests
-        run: cargo test -p ryo-adblock --locked
+        run: cargo test -p ryo-adblock
