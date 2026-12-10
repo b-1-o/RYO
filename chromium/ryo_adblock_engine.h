@@ -6,7 +6,10 @@
 
 #include <string_view>
 
+#include "base/memory/ref_counted_delete_on_sequence.h"
+#include "base/memory/scoped_refptr.h"
 #include "base/sequence_checker.h"
+#include "base/task/sequenced_task_runner.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
@@ -28,17 +31,17 @@ enum class AdblockRequestType {
   kOther,
 };
 
-// Owns one Brave adblock-rust Engine handle. Create and use this object on one
-// sequenced task runner; the dependency is compiled with its single-thread
-// optimization and must not be accessed concurrently.
-class RyoAdblockEngine {
+// Owns one Brave adblock-rust Engine handle. Construct this object on the
+// sequence that will process requests (Chromium's IO sequence in production).
+// RefCountedDeleteOnSequence ensures Rust Engine destruction occurs there too.
+class RyoAdblockEngine final
+    : public base::RefCountedDeleteOnSequence<RyoAdblockEngine> {
  public:
-  RyoAdblockEngine();
+  explicit RyoAdblockEngine(
+      scoped_refptr<base::SequencedTaskRunner> task_runner);
 
   RyoAdblockEngine(const RyoAdblockEngine&) = delete;
   RyoAdblockEngine& operator=(const RyoAdblockEngine&) = delete;
-
-  ~RyoAdblockEngine();
 
   // Compiles the combined rules away from the request hot path.
   bool LoadFilterText(std::string_view filter_text);
@@ -51,6 +54,11 @@ class RyoAdblockEngine {
                    std::string_view method) const;
 
  private:
+  friend class base::RefCountedDeleteOnSequence<RyoAdblockEngine>;
+  friend class base::DeleteHelper<RyoAdblockEngine>;
+
+  ~RyoAdblockEngine();
+
   // Opaque handle allocated and freed by the Rust C ABI.
   RyoAdblock* engine_ = nullptr;
 
