@@ -98,7 +98,8 @@ pub unsafe extern "C" fn ryo_adblock_load_filter_text(
 /// reparsing the URL and repeating public-suffix/domain work in the hot path.
 ///
 /// request_type examples: document, script, image, stylesheet, xmlhttprequest, media.
-/// is_third_party must use the same site/domain policy as Chromium's request context.
+/// source_domain must be the registrable source domain (not the full source host),
+/// and is_third_party must use the same public-suffix/site policy as the request context.
 ///
 /// Return values: 1 blocked, 0 allowed, -1 invalid input, -2 caught Rust panic.
 /// This crate enables adblock-rust's single-thread optimization: call on one sequence.
@@ -179,6 +180,22 @@ mod tests {
             "script",
             "GET",
         ).expect("valid request");
+
+        assert!(state.engine.check_network_request(&request).should_block());
+    }
+
+
+    #[test]
+    fn blocks_using_preparsed_request_metadata() {
+        let state = engine_with_rules("||ads.example^");
+        let request = Request::preparsed(
+            "https://ads.example/banner.js",
+            "ads.example",
+            "news.example",
+            "script",
+            true,
+            "GET",
+        );
 
         assert!(state.engine.check_network_request(&request).should_block());
     }
