@@ -22,8 +22,8 @@ disk_gb="$(awk -v bytes="$available_disk_bytes" 'BEGIN { printf "%.1f", bytes / 
 disk_gib="$(awk -v bytes="$available_disk_bytes" 'BEGIN { printf "%.1f", bytes / (1024 * 1024 * 1024) }')"
 
 echo "RYO / Chromium build host check"
-echo "RAM:         \${ram_gib} GiB detected"
-echo "Free disk:   \${disk_gb} GB (\${disk_gib} GiB) available on the HOME filesystem"
+echo "RAM:         ${ram_gib} GiB detected"
+echo "Free disk:   ${disk_gb} GB (${disk_gib} GiB) available on the HOME filesystem"
 echo "CPU threads: $cpu_threads"
 echo
 
