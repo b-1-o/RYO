@@ -30,7 +30,7 @@ RYO is a custom Chromium-based browser project. The first target is CachyOS/Linu
 
 ## Build requirements warning
 
-A full Chromium source build is much heavier than building a normal Rust or C++ app. Chromium's Linux instructions currently list **100 GB of free disk space** and **8 GB RAM as a minimum**, while recommending **more than 16 GB RAM**. On an 8 GB machine, a full local build can be slow or fail under memory pressure. Run the host check script before starting a checkout; consider an external SSD or a stronger build machine if it reports warnings.
+A full Chromium source build is much heavier than building a normal Rust or C++ app. Chromium's Linux instructions currently list **100 GB of free disk space** and **8 GB RAM as a minimum**, while recommending **more than 16 GB RAM**. On an 8 GB machine, a full local build can be slow or fail under memory pressure. Run the host check with bash scripts/check-build-host.sh before starting a checkout; consider an external SSD or a stronger build machine if it reports warnings.
 
 Official instructions: https://chromium.googlesource.com/chromium/src/+/main/docs/linux/build_instructions.md
 
