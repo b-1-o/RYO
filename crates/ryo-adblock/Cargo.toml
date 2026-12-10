@@ -13,9 +13,7 @@ adblock = {
     version = "=0.13.6",
     default-features = false,
     features = [
-        "embedded-domain-resolver",
         "full-regex-handling",
-        "resource-assembler",
         "single-thread",
     ],
 }
