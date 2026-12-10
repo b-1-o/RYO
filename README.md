@@ -42,7 +42,7 @@ Install a current stable Rust toolchain, then run:
 cargo test -p ryo-adblock
 ~~~
 
-The Rust crate is an early network-filtering prototype. It is not yet connected to Chromium and does not claim full Brave-level blocking until filter-list updates, redirects, cosmetic filtering, scriptlet resources and Chromium request interception are integrated.
+The Rust crate is an early network-filtering prototype. Standalone tests use the dependency's embedded Public Suffix List; the Chromium build will use the chromium-domain-resolver feature to call Chromium's own Public Suffix List via C callbacks. It is not yet connected to Chromium and does not claim full Brave-level blocking until filter-list updates, redirects, cosmetic filtering, scriptlet resources and Chromium request interception are integrated.
 
 ## Performance promise
 
