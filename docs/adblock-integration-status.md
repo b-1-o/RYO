@@ -16,7 +16,7 @@
 - Tests for request-type mapping, matching script/document rules, requests without initiator context and non-network schemes.
 - Manual GitHub Actions workflow for a full Chromium source checkout and adapter build on a sufficiently large runner.
 
-The Rust core passed the current 3 unit tests in the developer's CachyOS environment and the Chromium resolver feature check. The new C++ interceptor has not yet been compiled against Chromium. The manual Actions workflow is provided for that verification; it intentionally stops before downloading Chromium when the runner does not have enough memory or free disk.
+The Rust core passed the current 3 unit tests in the developer's CachyOS environment and the Chromium resolver feature check. The new C++ interceptor has not yet been compiled against Chromium. The manual Actions workflow is provided for that verification. It removes common unused preinstalled toolchains before checking resources, requires at least 12 GiB RAM and 100 GiB free disk, and recommends 16 GiB RAM or more.
 
 ## Not yet complete
 
