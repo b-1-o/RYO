@@ -33,3 +33,6 @@ jobs:
 
       - name: Run adblock core tests
         run: cargo test -p ryo-adblock
+
+      - name: Check Chromium resolver feature set
+        run: cargo check -p ryo-adblock --no-default-features --features chromium-domain-resolver
