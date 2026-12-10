@@ -112,7 +112,15 @@ AdblockRequestType GetAdblockRequestType(
     return AdblockRequestType::kSubFrame;
   }
 
-  switch (request.destination) {
+  // When a request is intercepted by a service worker, Chromium preserves the
+  // original Fetch destination separately. Prefer that metadata when present
+  // so a service-worker-mediated script/image/etc. keeps its filter type.
+  const RequestDestination destination =
+      request.destination != RequestDestination::kEmpty
+          ? request.destination
+          : request.original_destination;
+
+  switch (destination) {
     case RequestDestination::kDocument:
       return request.is_outermost_main_frame ? AdblockRequestType::kMainFrame
                                              : AdblockRequestType::kSubFrame;
@@ -140,9 +148,9 @@ AdblockRequestType GetAdblockRequestType(
     case RequestDestination::kReport:
       return AdblockRequestType::kPing;
     case RequestDestination::kEmpty:
-      // Chromium carries Fetch and XMLHttpRequest through the same empty
-      // destination. adblock-rust's network request API groups these as
-      // xmlhttprequest until Chromium exposes a distinct transport field.
+      // Chromium marks XHR, Fetch and EventSource as fetch-like APIs, but that
+      // flag does not distinguish them. Preserve broad network matching using
+      // the shared xmlhttprequest resource type rather than guessing $fetch.
       return AdblockRequestType::kXmlHttpRequest;
     default:
       return AdblockRequestType::kOther;
