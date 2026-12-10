@@ -7,7 +7,6 @@
 
 #include "base/check.h"
 #include "base/notreached.h"
-#include "base/memory/raw_ptr.h"
 #include "../crates/ryo-adblock/include/ryo_adblock.h"
 #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
 
@@ -19,9 +18,9 @@ const char* RequestTypeToString(ryo::AdblockRequestType request_type) {
   using ryo::AdblockRequestType;
   switch (request_type) {
     case AdblockRequestType::kMainFrame:
-      return "main_frame";
+      return "document";
     case AdblockRequestType::kSubFrame:
-      return "sub_frame";
+      return "subdocument";
     case AdblockRequestType::kStylesheet:
       return "stylesheet";
     case AdblockRequestType::kScript:
@@ -33,7 +32,7 @@ const char* RequestTypeToString(ryo::AdblockRequestType request_type) {
     case AdblockRequestType::kMedia:
       return "media";
     case AdblockRequestType::kXmlHttpRequest:
-      return "xhr";
+      return "xmlhttprequest";
     case AdblockRequestType::kPing:
       return "ping";
     case AdblockRequestType::kWebSocket:
@@ -49,7 +48,11 @@ const char* RequestTypeToString(ryo::AdblockRequestType request_type) {
 
 namespace ryo {
 
-RyoAdblockEngine::RyoAdblockEngine() {
+RyoAdblockEngine::RyoAdblockEngine(
+    scoped_refptr<base::SequencedTaskRunner> task_runner)
+    : base::RefCountedDeleteOnSequence<RyoAdblockEngine>(task_runner) {
+  DCHECK(task_runner);
+  DCHECK(task_runner->RunsTasksInCurrentSequence());
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   engine_ = ryo_adblock_new();
   CHECK(engine_);
