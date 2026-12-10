@@ -58,13 +58,13 @@ source_set("ryo_url_loader_interceptor") {
     "//content/public/browser",
     "//mojo/public/cpp/bindings",
     "//net",
-    "//services/network/public/cpp",
     "//services/network/public/mojom",
   ]
 
   public_deps = [
     ":ryo_domain_resolver",
     "//base",
+    "//services/network/public/cpp",
     "//url",
   ]
 
@@ -77,6 +77,7 @@ test("ryo_adblock_url_loader_interceptor_unittests") {
   deps = [
     ":ryo_url_loader_interceptor",
     "//base/test:test_support",
+    "//services/network/public/mojom",
     "//testing/gtest",
   ]
 }
