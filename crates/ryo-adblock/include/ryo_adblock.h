@@ -20,13 +20,12 @@ typedef uint8_t (*RyoIsPublicSuffixCallback)(
     const uint8_t* domain,
     size_t domain_length);
 
-#if defined(RYO_ADBLOCK_CHROMIUM_DOMAIN_RESOLVER)
+// Available in Chromium builds compiled with the chromium-domain-resolver feature.
 // Register Chromium's Public Suffix List implementation exactly once,
 // before constructing an engine or parsing filter lists.
 int32_t ryo_adblock_set_domain_resolver(
     RyoHostDomainCallback host_domain,
     RyoIsPublicSuffixCallback is_public_suffix);
-#endif
 
 RyoAdblock* ryo_adblock_new(void);
 void ryo_adblock_free(RyoAdblock* handle);
