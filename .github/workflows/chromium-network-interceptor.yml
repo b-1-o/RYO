@@ -114,7 +114,76 @@ jobs:
               raise SystemExit("gnrt did not add a single adblock dependency entry")
           manifest.write_text(updated)
           PY
+          # Fetch the exact locked crate archive into Cargo's source cache.
+          cargo fetch --locked --manifest-path third_party/rust/chromium_crates_io/Cargo.toml
+
+          # The flatbuffers 25.12.19 crates.io archive declares Apache-2.0 but
+          # omits LICENSE. Restore the canonical file from the exact upstream
+          # VCS commit recorded in that crate's .cargo_vcs_info.json.
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import shutil
+          import tomllib
+          from pathlib import Path
+
+          manifest_root = Path("third_party/rust/chromium_crates_io")
+          lock = tomllib.loads((manifest_root / "Cargo.lock").read_text())
+          packages = [
+              package for package in lock["package"]
+              if package["name"] == "flatbuffers"
+              and package.get("source", "").startswith("registry+")
+          ]
+          if len(packages) != 1:
+              raise SystemExit(f"Expected one locked registry flatbuffers package, found {len(packages)}")
+
+          version = packages[0]["version"]
+          if version != "25.12.19":
+              raise SystemExit(
+                  f"FlatBuffers version changed to {version}; review its upstream license "
+                  "and add a matching checked-in license before vendoring."
+              )
+
+          cargo_home = Path(os.environ.get("CARGO_HOME", str(Path.home() / ".cargo")))
+          sources = list((cargo_home / "registry" / "src").glob(f"*/flatbuffers-{version}"))
+          matching_sources = []
+          for source in sources:
+              package_manifest = tomllib.loads((source / "Cargo.toml").read_text())["package"]
+              vcs = json.loads((source / ".cargo_vcs_info.json").read_text())
+              if (
+                  package_manifest.get("name") == "flatbuffers"
+                  and package_manifest.get("version") == version
+                  and package_manifest.get("license") == "Apache-2.0"
+                  and package_manifest.get("repository") == "https://github.com/google/flatbuffers"
+                  and vcs.get("git", {}).get("sha1") == "7e163021e59cca4f8e1e35a7c828b5c6b7915953"
+                  and vcs.get("path_in_vcs") == "rust/flatbuffers"
+              ):
+                  matching_sources.append(source)
+
+          if len(matching_sources) != 1:
+              raise SystemExit(
+                  "Could not uniquely verify the unpacked FlatBuffers crate against "
+                  "its pinned upstream VCS metadata."
+              )
+
+          license_source = Path("ryo/third_party/licenses/flatbuffers-25.12.19/LICENSE")
+          license_bytes = license_source.read_bytes()
+          git_blob = b"blob " + str(len(license_bytes)).encode() + b"\\0" + license_bytes
+          license_blob_sha = hashlib.sha1(git_blob).hexdigest()
+          if license_blob_sha != "d645695673349e3947e8e5ae42332d0ac3164cd7":
+              raise SystemExit("Checked-in FlatBuffers license does not match the verified upstream Git blob.")
+
+          crate_source = matching_sources[0]
+          restored_license = crate_source / "LICENSE"
+          if restored_license.exists() and restored_license.read_bytes() != license_bytes:
+              raise SystemExit("A different LICENSE already exists in the Cargo cache; refusing to overwrite it.")
+          shutil.copyfile(license_source, restored_license)
+          print(f"Restored verified Apache-2.0 license for flatbuffers {version} from {crate_source}")
+
+          PY
           vpython3 tools/crates/run_gnrt.py vendor
+          test -f third_party/rust/chromium_crates_io/vendor/flatbuffers-v25/LICENSE
           vpython3 tools/crates/run_gnrt.py gen
 
       - name: Generate GN files
