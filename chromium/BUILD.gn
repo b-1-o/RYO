@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MPL-2.0
 
 import("//build/rust/rust_static_library.gni")
+import("//testing/test.gni")
 
 # RYO's Rust wrapper around Brave's adblock-rust engine.
 #
@@ -43,5 +44,39 @@ source_set("ryo_domain_resolver") {
   public = [
     "ryo_adblock_engine.h",
     "ryo_domain_resolver.h",
+  ]
+}
+
+# Intercepts the URLLoaderFactory chain used by Chromium for network requests.
+source_set("ryo_url_loader_interceptor") {
+  sources = [
+    "ryo_adblock_url_loader_interceptor.cc",
+    "ryo_adblock_url_loader_interceptor.h",
+  ]
+
+  deps = [
+    "//content/public/browser",
+    "//mojo/public/cpp/bindings",
+    "//net",
+    "//services/network/public/cpp",
+    "//services/network/public/mojom",
+  ]
+
+  public_deps = [
+    ":ryo_domain_resolver",
+    "//base",
+    "//url",
+  ]
+
+  public = [ "ryo_adblock_url_loader_interceptor.h" ]
+}
+
+test("ryo_adblock_url_loader_interceptor_unittests") {
+  sources = [ "ryo_adblock_url_loader_interceptor_unittest.cc" ]
+
+  deps = [
+    ":ryo_url_loader_interceptor",
+    "//base/test:test_support",
+    "//testing/gtest",
   ]
 }
