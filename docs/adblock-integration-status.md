@@ -8,30 +8,35 @@
 - C ABI for engine creation, filter-list compilation and request matching.
 - Pre-parsed request metadata path using adblock-rust's Request::preparsed.
 - C++ resolver adapter using net::registry_controlled_domains.
-- Sequence-bound C++ RyoAdblockEngine wrapper using GURL, url::Origin and Chromium's third-party-site check.
-- GN target skeleton for the Rust library and C++ helpers.
+- Reference-counted, sequence-bound C++ RyoAdblockEngine. Its Rust engine is destroyed on its owning sequence.
+- URLLoaderFactoryBuilder proxy that checks incoming HTTP(S) requests and forwards allowed requests unchanged.
+- Blocked requests complete with net::ERR_BLOCKED_BY_CLIENT.
+- Request destination mapping for documents, subframes, stylesheets, scripts, images, fonts, media, fetch/XHR and report/ping resources.
+- Tests for request-type mapping, matching script/document rules, requests without initiator context and non-network schemes.
+- Manual GitHub Actions workflow for a full Chromium source checkout and adapter build on a sufficiently large runner.
 
-The Rust core has passed the current 3 unit tests in the standalone configuration and a cargo check using chromium-domain-resolver, as reported from the developer's CachyOS environment.
+The Rust core passed the current 3 unit tests in the developer's CachyOS environment and the Chromium resolver feature check. The new C++ interceptor has not yet been compiled against Chromium. The manual Actions workflow is provided for that verification; it intentionally stops before downloading Chromium when the runner does not have enough memory or free disk.
 
-## Not implemented / must not be mistaken for finished ad blocking
+## Not yet complete
 
-- Importing adblock-rust and its dependencies into a real Chromium checkout with gnrt and completing Chromium third-party/security review.
-- Calling InitializeAdblockDomainResolver from actual browser startup.
-- A profile-scoped or browser-process filter-list service and persistent compiled cache.
-- A live browser request interception hook.
-- Full coverage for navigations, document subresources, worker scripts, service-worker fetches, keepalive requests and WebSockets.
-- Exception precedence, important rules, redirects, CSP, resource replacements and scriptlet resources.
+- Calling InitializeAdblockDomainResolver and creating/loading one engine per BrowserContext from actual browser startup.
+- Adding AppendRyoAdblockURLLoaderInterceptor to RYO's concrete ChromeContentBrowserClient::WillCreateURLLoaderFactory call site in a Chromium checkout. The helper is ready, but the Chromium browser source tree is separate from this repository.
+- Profile-scoped filter-list service, persistent compiled cache and atomic engine replacement.
+- Redirect re-checking. This first proxy checks the URL entering CreateLoaderAndStart; redirect targets need a URLLoader/URLLoaderClient layer.
+- WebSocket handshake interception through Chromium's separate WillInterceptWebSocket/CreateWebSocket hooks. WebSockets do not travel through URLLoaderFactory.
+- Requests served by non-network URLLoaderFactories and browser APIs that bypass this factory chain.
+- Full exception/important/redirect/CSP/resource-replacement/scriptlet semantics.
 - Cosmetic filtering and dynamic DOM filtering.
-- Filter-list download, signature/integrity checks, update policy and atomic engine replacement.
+- Filter-list download, integrity/signature checks, update policy and atomic engine replacement.
 - End-to-end browser tests and performance measurements.
 
-A browser-side navigation throttle alone is not a complete ad blocker. Chromium has distinct browser-side and renderer-side request paths; RYO must cover them deliberately without duplicate checks or unsafe cross-sequence access.
+A URLLoaderFactory interceptor is broader than a navigation-only throttle. Chromium creates factories for navigation, document subresources, worker main/subresources and service-worker scripts/subresources. Requests sent through those factories pass through the appended proxy. This does not imply complete ad blocking: redirects, WebSockets, non-network factories and cosmetic filtering remain separate work.
 
 ## Integration invariants
 
 1. Register exactly one domain resolver before parsing any filter list.
-2. Own each Engine on one sequenced task runner; the single-thread optimization forbids concurrent calls.
+2. Create each RyoAdblockEngine on its owning IO sequence and keep all Rust Engine calls on that sequence.
 3. Compile rules only on startup or update, never in a request callback.
 4. Keep request matching synchronous and bounded; do not perform disk or network I/O in the hot path.
-5. Preserve exception/important/redirect semantics from adblock-rust.
-6. Keep Chromium's sandbox and site isolation enabled.
+5. Use the request's own initiator when supplied. An explicitly opaque initiator is not replaced with a possibly incorrect factory origin.
+6. Preserve Chromium's sandbox and site isolation.
