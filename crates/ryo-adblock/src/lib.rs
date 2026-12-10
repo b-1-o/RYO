@@ -26,14 +26,25 @@ impl Default for RyoAdblock {
     }
 }
 
-fn copy_c_string(value: *const c_char) -> Option<String> {
+/// Borrows a caller-owned, NUL-terminated UTF-8 string for this FFI call.
+///
+/// # Safety
+/// The pointer must be null or point to a valid NUL-terminated string that
+/// remains readable for the duration of the call.
+unsafe fn borrowed_c_string<'a>(value: *const c_char) -> Option<&'a str> {
     if value.is_null() {
         return None;
     }
 
-    // The caller must provide a valid, NUL-terminated UTF-8 string.
+    // SAFETY: guaranteed by this function's caller.
     let value = unsafe { CStr::from_ptr(value) };
-    value.to_str().ok().map(str::to_owned)
+    value.to_str().ok()
+}
+
+fn copy_c_string(value: *const c_char) -> Option<String> {
+    // SAFETY: this helper is only called from the public FFI functions, whose
+    // pointer contracts require valid NUL-terminated input strings.
+    unsafe { borrowed_c_string(value) }.map(str::to_owned)
 }
 
 /// Creates an empty ad-block engine. The handle must later be freed.
@@ -81,23 +92,43 @@ pub unsafe extern "C" fn ryo_adblock_load_filter_text(
     result.unwrap_or(-2)
 }
 
-/// Checks one HTTP request against the loaded network rules.
+/// Checks one request against the loaded network rules.
+///
+/// The caller supplies URL metadata already parsed by Chromium. This avoids
+/// reparsing the URL and repeating public-suffix/domain work in the hot path.
 ///
 /// request_type examples: document, script, image, stylesheet, xmlhttprequest, media.
+/// is_third_party must use the same site/domain policy as Chromium's request context.
 ///
-/// Return values: 1 blocked, 0 allowed, -1 invalid input/URL, -2 caught Rust panic.
+/// Return values: 1 blocked, 0 allowed, -1 invalid input, -2 caught Rust panic.
 /// This crate enables adblock-rust's single-thread optimization: call on one sequence.
+///
+/// # Safety
+/// All string pointers must be valid NUL-terminated UTF-8 strings for this call,
+/// and handle must be null or a live RyoAdblock pointer created by ryo_adblock_new.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn ryo_adblock_should_block(
     handle: *const RyoAdblock,
     url: *const c_char,
-    source_url: *const c_char,
+    hostname: *const c_char,
+    source_hostname: *const c_char,
     request_type: *const c_char,
+    method: *const c_char,
+    is_third_party: u8,
 ) -> i32 {
-    let (Some(url), Some(source_url), Some(request_type)) = (
-        copy_c_string(url),
-        copy_c_string(source_url),
-        copy_c_string(request_type),
+    let (
+        Some(url),
+        Some(hostname),
+        Some(source_hostname),
+        Some(request_type),
+        Some(method),
+    ) = (
+        // SAFETY: the caller guarantees each string pointer remains valid.
+        unsafe { borrowed_c_string(url) },
+        unsafe { borrowed_c_string(hostname) },
+        unsafe { borrowed_c_string(source_hostname) },
+        unsafe { borrowed_c_string(request_type) },
+        unsafe { borrowed_c_string(method) },
     ) else {
         return -1;
     };
@@ -108,9 +139,14 @@ pub unsafe extern "C" fn ryo_adblock_should_block(
             return -1;
         };
 
-        let Ok(request) = Request::new(&url, &source_url, &request_type, "GET") else {
-            return -1;
-        };
+        let request = Request::preparsed(
+            url,
+            hostname,
+            source_hostname,
+            request_type,
+            is_third_party != 0,
+            method,
+        );
 
         if state.engine.check_network_request(&request).should_block() {
             1
