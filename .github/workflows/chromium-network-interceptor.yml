@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       runner_label:
-        description: "Configured runner label with at least 16 GiB RAM and 100 GB free disk"
+        description: "Runner label; 12 GiB RAM and 100 GB free disk minimum, 32 GiB/300 GB recommended"
         required: true
         type: string
         default: ubuntu-latest
@@ -23,6 +23,29 @@ jobs:
         with:
           path: ryo
 
+      - name: Free unused preinstalled toolchains
+        shell: bash
+        run: |
+          echo "Disk usage before cleanup:"
+          df -h "$GITHUB_WORKSPACE"
+          # Chromium's Linux adapter build does not use these preinstalled
+          # mobile/.NET/Haskell toolchains. Removing them makes room for the
+          # source checkout without touching GitHub runner or C++/Rust tools.
+          for path in \
+            /usr/local/lib/android/sdk \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /usr/local/share/powershell \
+            /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL
+          do
+            if [ -e "$path" ]; then
+              sudo rm -rf "$path"
+            fi
+          done
+          echo "Disk usage after cleanup:"
+          df -h "$GITHUB_WORKSPACE"
+
       - name: Check build runner capacity
         shell: bash
         run: |
@@ -38,10 +61,10 @@ jobs:
           print(f"Available disk: {disk_gib:.1f} GiB")
 
           problems = []
-          if memory_gib < 16:
-              problems.append("at least 16 GiB RAM is required; 32 GiB is recommended")
+          if memory_gib < 12:
+              problems.append("at least 12 GiB RAM is required; 16 GiB or more is recommended")
           if disk_gib < 100:
-              problems.append("at least 100 GB free disk is required; 300 GB is recommended")
+              problems.append("at least 100 GiB free disk is required after cleanup; 300 GB is recommended")
 
           if problems:
               print("This runner is too small for a Chromium checkout/build:")
@@ -49,6 +72,9 @@ jobs:
                   print(f" - {problem}")
               print("Re-run this workflow with a configured larger-runner label.")
               sys.exit(1)
+
+          if memory_gib < 16:
+              print("Notice: RAM is below the 16 GiB recommendation; the build uses -j2.")
           PY
 
       - name: Install depot_tools
@@ -83,7 +109,7 @@ jobs:
           manifest = Path("third_party/rust/chromium_crates_io/Cargo.toml")
           content = manifest.read_text()
           dependency = 'adblock = { version = "=0.13.6", default-features = false, features = ["full-regex-handling", "single-thread"] }'
-          updated, count = re.subn(r"(?m)^adblock\s*=.*$", dependency, content, count=1)
+          updated, count = re.subn(r"(?m)^adblock\\s*=.*$", dependency, content, count=1)
           if count != 1:
               raise SystemExit("gnrt did not add a single adblock dependency entry")
           manifest.write_text(updated)
