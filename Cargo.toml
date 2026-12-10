@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/ryo-adblock"]
+resolver = "2"
