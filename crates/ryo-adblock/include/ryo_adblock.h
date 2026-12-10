@@ -27,7 +27,7 @@ int32_t ryo_adblock_should_block(
     const RyoAdblock* handle,
     const char* url,
     const char* hostname,
-    const char* source_hostname,
+    const char* source_domain,
     const char* request_type,
     const char* method,
     uint8_t is_third_party);
