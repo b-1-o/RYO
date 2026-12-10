@@ -1,13 +1,13 @@
 // Copyright 2026 RYO contributors.
 // SPDX-License-Identifier: MPL-2.0
 
-#include "chromium/ryo_adblock_url_loader_interceptor.h"
+#include "ryo_adblock_url_loader_interceptor.h"
 
 #include "base/memory/ref_counted.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/test/task_environment.h"
-#include "chromium/ryo_domain_resolver.h"
+#include "ryo_domain_resolver.h"
 #include "services/network/public/mojom/fetch_api.mojom-shared.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
@@ -49,7 +49,7 @@ TEST_F(RyoAdblockURLLoaderInterceptorTest, MapsSubframeNavigation) {
   EXPECT_EQ(GetAdblockRequestType(request), AdblockRequestType::kSubFrame);
 }
 
-TEST_F(RyoAdblockURLLoaderInterceptorTest, MapsScriptWorkerAndFetch) {
+TEST_F(RyoAdblockURLLoaderInterceptorTest, MapsScriptWorkerAndFetchLikeApi) {
   network::ResourceRequest script;
   script.destination = network::mojom::RequestDestination::kScript;
   EXPECT_EQ(GetAdblockRequestType(script), AdblockRequestType::kScript);
@@ -60,6 +60,7 @@ TEST_F(RyoAdblockURLLoaderInterceptorTest, MapsScriptWorkerAndFetch) {
 
   network::ResourceRequest fetch;
   fetch.destination = network::mojom::RequestDestination::kEmpty;
+  fetch.is_fetch_like_api = true;
   EXPECT_EQ(GetAdblockRequestType(fetch), AdblockRequestType::kXmlHttpRequest);
 }
 
