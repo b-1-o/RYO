@@ -12,8 +12,8 @@ This directory contains the first C++ adapter intended to live inside the Chromi
 ## Integration order
 
 1. Import adblock-rust and its transitive crates into Chromium's third_party/rust dependency graph using Chromium's current gnrt workflow.
-2. Add the RYO Rust adapter as a Chromium Rust static library target. Compile with default Cargo features disabled and chromium-domain-resolver enabled.
-3. Add //ryo/chromium:ryo_domain_resolver to the relevant browser target. This GN file also defines the Rust static-library target.
+2. Add the RYO Rust adapter as a Chromium Rust static library target. The provided //ryo/chromium:ryo_adblock GN target selects chromium-domain-resolver.
+3. Add //ryo/chromium:ryo_domain_resolver to a suitable browser target. The GN file also defines a sequence-bound C++ RyoAdblockEngine wrapper.
 4. Call ryo::InitializeAdblockDomainResolver() early during browser process startup. Treat failure as an initialization error; do not continue parsing filter lists with an unregistered resolver.
 5. Create and own the adblock Engine on one sequenced task runner, because adblock-rust's single-thread optimization is enabled.
 6. Add the request interception integration only after engine ownership, lifetime, and sequence rules are explicit.
