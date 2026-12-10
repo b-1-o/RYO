@@ -281,6 +281,27 @@ mod tests {
         assert!(state.engine.check_network_request(&request).should_block());
     }
 
+
+    #[test]
+    fn applies_domain_restriction_to_full_source_hostname() {
+        let state = engine_with_rules("||ads.example^$domain=news.example");
+        let matching_request = Request::new(
+            "https://ads.example/banner.js",
+            "https://www.news.example/article",
+            "script",
+            "GET",
+        ).expect("valid request");
+        let non_matching_request = Request::new(
+            "https://ads.example/banner.js",
+            "https://shop.other.example/article",
+            "script",
+            "GET",
+        ).expect("valid request");
+
+        assert!(state.engine.check_network_request(&matching_request).should_block());
+        assert!(!state.engine.check_network_request(&non_matching_request).should_block());
+    }
+
     #[test]
     fn allows_unmatched_request() {
         let state = engine_with_rules("||ads.example^");
