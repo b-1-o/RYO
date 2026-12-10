@@ -32,8 +32,11 @@ source_set("ryo_domain_resolver") {
 
   deps = [
     ":ryo_adblock",
-    "//base",
     "//net",
+  ]
+
+  public_deps = [
+    "//base",
     "//url",
   ]
 
