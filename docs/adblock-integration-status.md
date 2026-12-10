@@ -11,7 +11,7 @@
 - Reference-counted, sequence-bound C++ RyoAdblockEngine. Its Rust engine is destroyed on its owning sequence.
 - URLLoaderFactoryBuilder proxy that checks incoming HTTP(S) requests and forwards allowed requests unchanged.
 - Blocked requests complete with net::ERR_BLOCKED_BY_CLIENT.
-- Request destination mapping for documents, subframes, stylesheets, scripts, images, fonts, media, fetch/XHR and report/ping resources.
+- Request destination mapping for documents, subframes, stylesheets, scripts, images, fonts, media, Fetch/XHR-like requests and report/ping resources. Chromium marks Fetch, XHR and EventSource with the same `is_fetch_like_api` flag and the same empty destination; this layer maps the group to `xmlhttprequest`, so `$fetch`-only type matching is not yet distinguishable.
 - Tests for request-type mapping, matching script/document rules, requests without initiator context and non-network schemes.
 - Manual GitHub Actions workflow for a full Chromium source checkout and adapter build on a sufficiently large runner.
 
