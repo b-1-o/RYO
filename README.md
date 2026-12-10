@@ -19,6 +19,9 @@ RYO is a custom Chromium-based browser project. The first target is CachyOS/Linu
 
 ## First milestones
 
+The initial Chromium-side Rust target and C++ engine adapter now live under `chromium/`. See [docs/chromium-build.md](docs/chromium-build.md) for the upstream crate import and staged GN build workflow.
+
+
 1. Establish a reproducible Chromium checkout/build workflow.
 2. Compile and test the Rust ad-block core independently.
 3. Integrate the Rust core into Chromium's network request path.
