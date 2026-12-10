@@ -1,0 +1,107 @@
+name: Chromium network interceptor
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner_label:
+        description: "Configured runner label with at least 16 GiB RAM and 100 GB free disk"
+        required: true
+        type: string
+        default: ubuntu-latest
+
+permissions:
+  contents: read
+
+jobs:
+  chromium-adapter:
+    name: Build and test Chromium adapter
+    runs-on: ${{ inputs.runner_label }}
+    timeout-minutes: 360
+    steps:
+      - name: Check out RYO
+        uses: actions/checkout@v4
+        with:
+          path: ryo
+
+      - name: Check build runner capacity
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          import shutil
+          import sys
+
+          workspace = os.environ["GITHUB_WORKSPACE"]
+          disk_gib = shutil.disk_usage(workspace).free / (1024 ** 3)
+          memory_gib = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / (1024 ** 3)
+          print(f"Available RAM: {memory_gib:.1f} GiB")
+          print(f"Available disk: {disk_gib:.1f} GiB")
+
+          problems = []
+          if memory_gib < 16:
+              problems.append("at least 16 GiB RAM is required; 32 GiB is recommended")
+          if disk_gib < 100:
+              problems.append("at least 100 GB free disk is required; 300 GB is recommended")
+
+          if problems:
+              print("This runner is too small for a Chromium checkout/build:")
+              for problem in problems:
+                  print(f" - {problem}")
+              print("Re-run this workflow with a configured larger-runner label.")
+              sys.exit(1)
+          PY
+
+      - name: Install depot_tools
+        shell: bash
+        run: |
+          git clone https://chromium.googlesource.com/chromium/tools/depot_tools.git "$RUNNER_TEMP/depot_tools"
+          echo "$RUNNER_TEMP/depot_tools" >> "$GITHUB_PATH"
+
+      - name: Fetch Chromium source
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/chromium"
+          cd "$RUNNER_TEMP/chromium"
+          fetch --nohooks --no-history chromium
+          cd src
+          gclient runhooks
+
+      - name: Place RYO in the Chromium checkout
+        shell: bash
+        run: |
+          mv "$GITHUB_WORKSPACE/ryo" "$RUNNER_TEMP/chromium/src/ryo"
+
+      - name: Import pinned adblock-rust dependency
+        shell: bash
+        working-directory: ${{ runner.temp }}/chromium/src
+        run: |
+          vpython3 tools/crates/run_gnrt.py add adblock@0.13.6
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          manifest = Path("third_party/rust/chromium_crates_io/Cargo.toml")
+          content = manifest.read_text()
+          dependency = 'adblock = { version = "=0.13.6", default-features = false, features = ["full-regex-handling", "single-thread"] }'
+          updated, count = re.subn(r"(?m)^adblock\\s*=.*$", dependency, content, count=1)
+          if count != 1:
+              raise SystemExit("gnrt did not add a single adblock dependency entry")
+          manifest.write_text(updated)
+          PY
+          vpython3 tools/crates/run_gnrt.py vendor
+          vpython3 tools/crates/run_gnrt.py gen
+
+      - name: Generate GN files
+        shell: bash
+        working-directory: ${{ runner.temp }}/chromium/src
+        run: gn gen out/Default --args='is_debug=false symbol_level=0'
+
+      - name: Build RYO adapter tests
+        shell: bash
+        working-directory: ${{ runner.temp }}/chromium/src
+        run: autoninja -C out/Default -j2 ryo/chromium:ryo_adblock_url_loader_interceptor_unittests
+
+      - name: Run RYO adapter tests
+        shell: bash
+        working-directory: ${{ runner.temp }}/chromium/src
+        run: out/Default/ryo/chromium/ryo_adblock_url_loader_interceptor_unittests
