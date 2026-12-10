@@ -180,7 +180,7 @@ bool ShouldBlockResourceRequest(const network::ResourceRequest& request,
     initiator = &factory_initiator;
   }
 
-  if (!initiator && is_main_frame_navigation) {
+  if (!initiator && !request.request_initiator && is_main_frame_navigation) {
     // Navigation factories intentionally receive an opaque factory origin.
     // For a top-level document request, using the target origin treats the
     // document as first-party while still evaluating $document rules.
