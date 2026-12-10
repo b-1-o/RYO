@@ -174,12 +174,14 @@ mod tests {
     #[test]
     fn blocks_matching_network_rule() {
         let state = engine_with_rules("||ads.example^");
-        let request = Request::new(
+        let request = Request::preparsed(
             "https://ads.example/banner.js",
-            "https://news.example/",
+            "ads.example",
+            "news.example",
             "script",
+            true,
             "GET",
-        ).expect("valid request");
+        );
 
         assert!(state.engine.check_network_request(&request).should_block());
     }
@@ -203,12 +205,14 @@ mod tests {
     #[test]
     fn allows_unmatched_request() {
         let state = engine_with_rules("||ads.example^");
-        let request = Request::new(
+        let request = Request::preparsed(
             "https://cdn.example/content.js",
-            "https://news.example/",
+            "cdn.example",
+            "news.example",
             "script",
+            true,
             "GET",
-        ).expect("valid request");
+        );
 
         assert!(!state.engine.check_network_request(&request).should_block());
     }
