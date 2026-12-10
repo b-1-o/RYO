@@ -24,14 +24,21 @@ rust_static_library("ryo_adblock") {
 # C++ callbacks backed by Chromium's own Public Suffix List.
 source_set("ryo_domain_resolver") {
   sources = [
+    "ryo_adblock_engine.cc",
+    "ryo_adblock_engine.h",
     "ryo_domain_resolver.cc",
     "ryo_domain_resolver.h",
   ]
 
   deps = [
     ":ryo_adblock",
+    "//base",
     "//net",
+    "//url",
   ]
 
-  public = [ "ryo_domain_resolver.h" ]
+  public = [
+    "ryo_adblock_engine.h",
+    "ryo_domain_resolver.h",
+  ]
 }
