@@ -18,13 +18,19 @@ int32_t ryo_adblock_load_filter_text(
     RyoAdblock* handle,
     const char* filter_text);
 
-// Returns 1 = block, 0 = allow, -1 = invalid input/URL, -2 = caught Rust panic.
+// Metadata should be pre-parsed by Chromium to avoid duplicate URL parsing.
+// request_type examples: document, script, image, stylesheet, xmlhttprequest, media.
+// is_third_party must follow Chromium's site/domain context.
+// Returns 1 = block, 0 = allow, -1 = invalid input, -2 = caught Rust panic.
 // The engine is single-sequence and must not be called concurrently.
 int32_t ryo_adblock_should_block(
     const RyoAdblock* handle,
     const char* url,
-    const char* source_url,
-    const char* request_type);
+    const char* hostname,
+    const char* source_hostname,
+    const char* request_type,
+    const char* method,
+    uint8_t is_third_party);
 
 #ifdef __cplusplus
 }  // extern "C"
