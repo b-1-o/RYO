@@ -8,6 +8,7 @@
 
 #include "base/check.h"
 #include "base/functional/bind.h"
+#include "base/location.h"
 #include "content/public/browser/browser_task_traits.h"
 #include "content/public/browser/browser_thread.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
@@ -139,8 +140,9 @@ AdblockRequestType GetAdblockRequestType(
     case RequestDestination::kReport:
       return AdblockRequestType::kPing;
     case RequestDestination::kEmpty:
-    case RequestDestination::kJson:
-    case RequestDestination::kText:
+      // Chromium carries Fetch and XMLHttpRequest through the same empty
+      // destination. adblock-rust's network request API groups these as
+      // xmlhttprequest until Chromium exposes a distinct transport field.
       return AdblockRequestType::kXmlHttpRequest;
     default:
       return AdblockRequestType::kOther;
@@ -159,8 +161,13 @@ bool ShouldBlockResourceRequest(const network::ResourceRequest& request,
       request.is_outermost_main_frame;
 
   const url::Origin* initiator = nullptr;
-  if (request.request_initiator && !request.request_initiator->opaque()) {
-    initiator = &request.request_initiator.value();
+  if (request.request_initiator) {
+    // request_initiator is security-sensitive. An explicitly opaque origin
+    // must not be replaced with the factory origin, which may be inaccurate
+    // for sandboxed frames.
+    if (!request.request_initiator->opaque()) {
+      initiator = &request.request_initiator.value();
+    }
   } else if (!factory_initiator.opaque()) {
     initiator = &factory_initiator;
   }
