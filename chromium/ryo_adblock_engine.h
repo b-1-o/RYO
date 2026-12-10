@@ -4,10 +4,8 @@
 #ifndef RYO_CHROMIUM_RYO_ADBLOCK_ENGINE_H_
 #define RYO_CHROMIUM_RYO_ADBLOCK_ENGINE_H_
 
-#include <string>
 #include <string_view>
 
-#include "base/memory/raw_ptr.h"
 #include "base/sequence_checker.h"
 #include "url/gurl.h"
 #include "url/origin.h"
@@ -53,7 +51,8 @@ class RyoAdblockEngine {
                    std::string_view method) const;
 
  private:
-  raw_ptr<RyoAdblock> engine_ = nullptr;
+  // Opaque handle allocated and freed by the Rust C ABI.
+  RyoAdblock* engine_ = nullptr;
 
   SEQUENCE_CHECKER(sequence_checker_);
 };
