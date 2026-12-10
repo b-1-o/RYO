@@ -17,6 +17,10 @@ RYO is a custom Chromium-based browser project. The first target is CachyOS/Linu
 - **Systems code:** Rust where it gives clear value; C++ where Chromium APIs require it; JavaScript/TypeScript only for page integrations such as Dark Reader and SponsorBlock.
 - **Performance:** preserve Chromium sandboxing and site isolation. Do not trade security for a misleadingly low process count.
 
+## Adblock integration status
+
+The Rust and C++ adapter scaffolding exists, but it is not yet connected to Chromium's live request pipeline. See [the integration status checklist](docs/adblock-integration-status.md) for implemented pieces and the remaining work.
+
 ## First milestones
 
 The initial Chromium-side Rust target and C++ engine adapter now live under `chromium/`. See [docs/chromium-build.md](docs/chromium-build.md) for the upstream crate import and staged GN build workflow.
