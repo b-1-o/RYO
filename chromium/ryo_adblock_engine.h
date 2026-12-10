@@ -7,6 +7,7 @@
 #include <string>
 #include <string_view>
 
+#include "base/memory/raw_ptr.h"
 #include "base/sequence_checker.h"
 #include "url/gurl.h"
 #include "url/origin.h"
