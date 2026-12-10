@@ -8,6 +8,13 @@ description = "Rust network-filtering core for the RYO Chromium browser"
 [lib]
 crate-type = ["rlib", "staticlib"]
 
+[features]
+# Standalone development and tests use the library's bundled Public Suffix List.
+default = ["embedded-domain-resolver"]
+embedded-domain-resolver = ["adblock/embedded-domain-resolver"]
+# Chromium builds disable the embedded resolver and register Chromium's own PSL resolver.
+chromium-domain-resolver = []
+
 [dependencies]
 adblock = {
     version = "=0.13.6",
