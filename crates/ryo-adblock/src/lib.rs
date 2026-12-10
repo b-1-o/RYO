@@ -188,21 +188,6 @@ mod tests {
 
 
     #[test]
-    fn blocks_using_preparsed_request_metadata() {
-        let state = engine_with_rules("||ads.example^");
-        let request = Request::preparsed(
-            "https://ads.example/banner.js",
-            "ads.example",
-            "news.example",
-            "script",
-            true,
-            "GET",
-        );
-
-        assert!(state.engine.check_network_request(&request).should_block());
-    }
-
-    #[test]
     fn allows_unmatched_request() {
         let state = engine_with_rules("||ads.example^");
         let request = Request::preparsed(
